@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Posición Completa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #f4f4f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background-color 0.3s;
+        }
+
+        .calc-bar {
+            width: 800px;
+            height: 115px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .brand { min-width: 100px; }
+        .brand h2 { font-size: 0.6rem; font-weight: 300; color: #999; text-transform: uppercase; letter-spacing: 2px; }
+        .brand strong { display: block; font-weight: 600; color: #111; font-size: 0.8rem; }
+
+        .inputs-row { display: flex; gap: 10px; align-items: center; }
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.65rem; font-weight: 500; color: #aaa; margin-bottom: 4px; text-transform: uppercase; }
+
+        select, input {
+            padding: 8px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            outline: none;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        /* Ajustes de ancho para 800px */
+        #asset { width: 180px; } 
+        .num-input { width: 75px; }
+
+        .actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .btn-calc { background-color: #111; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600; width: 80px; }
+        .btn-mode { background: none; border: none; font-size: 0.55rem; color: #ccc; cursor: pointer; text-decoration: underline; }
+
+        .results { display: flex; gap: 12px; padding-left: 15px; border-left: 1px solid #eee; min-width: 140px; }
+        .res-item { display: flex; flex-direction: column; }
+        .res-label { font-size: 0.6rem; color: #bbb; text-transform: uppercase; }
+        .res-val { font-size: 0.95rem; font-weight: 600; color: #111; }
+
+        /* DARK MODE */
+        body.dark-mode { background-color: #0c0c0c; }
+        .dark-mode .calc-bar { background-color: #161616; border-color: #222; }
+        .dark-mode .brand strong { color: #fff; }
+        .dark-mode select, .dark-mode input { background-color: #222; border-color: #333; color: #eee; }
+        .dark-mode .res-val { color: #fff; }
+        .dark-mode .btn-calc { background-color: #eee; color: #111; }
+    </style>
+</head>
+<body>
+
+    <div class="calc-bar" id="mainBar">
+        <div class="brand">
+            <h2>Gestión de</h2>
+            <strong>RIESGO</strong>
+        </div>
+
+        <div class="inputs-row">
+            <div class="input-group">
+                <label>Activo</label>
+                <select id="asset">
+                    <optgroup label="Forex - Majors">
+                        <option value="fx">EURUSD</option>
+                        <option value="fx">GBPUSD</option>
+                        <option value="fx">AUDUSD</option>
+                        <option value="fx">NZDUSD</option>
+                        <option value="fx">USDCAD</option>
+                        <option value="fx">USDCHF</option>
+                    </optgroup>
+                    <optgroup label="Forex - JPY Pairs">
+                        <option value="jpy">USDJPY</option>
+                        <option value="jpy">EURJPY</option>
+                        <option value="jpy">GBPJPY</option>
+                        <option value="jpy">AUDJPY</option>
+                    </optgroup>
+                    <optgroup label="Forex - Crosses">
+                        <option value="fx">EURGBP</option>
+                        <option value="fx">EURAUD</option>
+                        <option value="fx">GBPAUD</option>
+                        <option value="fx">AUDCAD</option>
+                    </optgroup>
+                    <optgroup label="Metales">
+                        <option value="gold">XAUUSD (Oro)</option>
+                        <option value="silver">XAGUSD (Plata)</option>
+                        <option value="plat">XPTUSD (Platino)</option>
+                        <option value="plat">XPDUSD (Paladio)</option>
+                    </optgroup>
+                    <optgroup label="Índices">
+                        <option value="idx">US30 (Dow Jones)</option>
+                        <option value="idx">NAS100 (Nasdaq)</option>
+                        <option value="idx">US500 (S&P500)</option>
+                        <option value="idx_e">GER40 (DAX)</option>
+                        <option value="idx_e">UK100 (FTSE)</option>
+                        <option value="idx_e">JP225 (Nikkei)</option>
+                    </optgroup>
+                    <optgroup label="Criptomonedas">
+                        <option value="crypto">BTCUSD (Bitcoin)</option>
+                        <option value="crypto">ETHUSD (Ethereum)</option>
+                        <option value="crypto">SOLUSD (Solana)</option>
+                        <option value="crypto">BNBUSD (Binance)</option>
+                        <option value="crypto">XRPUSD (Ripple)</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Balance</label>
+                <input type="number" id="balance" class="num-input" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Riesgo %</label>
+                <input type="number" id="risk" class="num-input" placeholder="1">
+            </div>
+            <div class="input-group">
+                <label>SL (Pips)</label>
+                <input type="number" id="stoploss" class="num-input" placeholder="0">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-calc" onclick="calculate()">Calcular</button>
+            <button class="btn-mode" onclick="toggleTheme()">Dark</button>
+        </div>
+
+        <div class="results">
+            <div class="res-item">
+                <span class="res-label">Riesgo $</span>
+                <span class="res-val" id="resRisk">$0</span>
+            </div>
+            <div class="res-item">
+                <span class="res-label">Lotaje</span>
+                <span class="res-val" id="resLots">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const balance = parseFloat(document.getElementById('balance').value);
+            const riskPct = parseFloat(document.getElementById('risk').value);
+            const sl = parseFloat(document.getElementById('stoploss').value);
+            const type = document.getElementById('asset').value;
+
+            if (!balance || !riskPct || !sl) return;
+
+            const riskAmount = balance * (riskPct / 100);
+            let pipValueMultiplier = 10; // Forex estándar
+
+            if (type === 'idx' || type === 'crypto') pipValueMultiplier = 1;
+            if (type === 'idx_e') pipValueMultiplier = 1.08; // Ajuste para índices en EUR
+            if (type === 'jpy') pipValueMultiplier = 6.8;
+            if (type === 'gold') pipValueMultiplier = 10;
+            if (type === 'silver') pipValueMultiplier = 50;
+
+            let lots = riskAmount / (sl * pipValueMultiplier);
+
+            document.getElementById('resRisk').innerText = "$" + riskAmount.toFixed(0);
+            document.getElementById('resLots').innerText = lots.toFixed(2);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.btn-mode');
+            btn.innerText = document.body.classList.contains('dark-mode') ? "Light" : "Dark";
+        }
+    </script>
+</body>
+</html>
